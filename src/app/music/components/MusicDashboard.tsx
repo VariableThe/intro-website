@@ -7,6 +7,8 @@ import type { MusicApiResponse, NormalizedAlbum, NormalizedArtist } from "@/lib/
 // ─── Lazy-import all dashboard components ─────────────────────────────────────
 // This keeps the initial bundle small and lets each section load independently.
 
+import { SpotifyPanel } from "./SpotifyPanel";
+import { useMusicRefresh } from "./useMusicRefresh";
 import { TodaysPick } from "./TodaysPick";
 import { MusicStats } from "./MusicStats";
 import { OnRepeat } from "./OnRepeat";
@@ -24,6 +26,8 @@ import { ArtistModal } from "./ArtistModal";
 
 interface Props {
   response: MusicApiResponse | null;
+  spotifyPlaylist?: string;
+  spotifyLive: boolean;
 }
 
 function Section({
@@ -46,22 +50,21 @@ function Section({
   );
 }
 
-export function MusicDashboard({ response }: Props) {
+const isMusicData = (value: MusicApiResponse) => Boolean(value?.data?.stats && value.providers?.length);
+
+export function MusicDashboard({ response: initialResponse, spotifyPlaylist, spotifyLive }: Props) {
+  const refreshed = useMusicRefresh<MusicApiResponse>("/api/music", 20 * 60_000, true, isMusicData);
+  const response = refreshed ?? initialResponse;
   const [selectedAlbum, setSelectedAlbum] = useState<NormalizedAlbum | null>(null);
   const [selectedArtist, setSelectedArtist] = useState<NormalizedArtist | null>(null);
 
-  // ── Empty / Error state ──
-  if (!response || !response.data) {
+  if (!response || !response.data || !response.providers.length) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-foreground/30 font-mono text-sm pt-16">
-        <div className="text-center">
-          <p className="text-4xl mb-4">♪</p>
-          <p>No music data available.</p>
-          <p className="text-xs mt-2 text-foreground/20">
-            Add your Apple Music library.xml to get started.
-          </p>
-        </div>
-      </div>
+      <main className="max-w-7xl mx-auto min-h-screen px-6 md:px-12 pt-24">
+        <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">Music</h1>
+        <SpotifyPanel playlist={spotifyPlaylist} live={spotifyLive} />
+        <p className="text-sm text-muted-foreground">No listening snapshot is available.</p>
+      </main>
     );
   }
 
@@ -83,14 +86,13 @@ export function MusicDashboard({ response }: Props) {
           </h1>
           <p className="text-foreground/50 text-base">
             What I&apos;ve been listening to, loving, and repeating.
-            {!hasApple && (
-              <span className="ml-2 text-primary">No data sources configured.</span>
-            )}
           </p>
         </motion.div>
       </div>
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 pb-24">
+
+        <SpotifyPanel playlist={spotifyPlaylist} live={spotifyLive} />
 
         {/* ── Stats bar ── */}
         <Section>
@@ -186,7 +188,7 @@ export function MusicDashboard({ response }: Props) {
           viewport={{ once: true }}
           className="text-center text-foreground/20 font-mono text-xs pt-8 border-t border-border"
         >
-          Data from Apple Music Library · Cached every 20 minutes
+          Listening stats use library exports. This page checks for updated data every 20 minutes.
         </motion.p>
       </div>
 

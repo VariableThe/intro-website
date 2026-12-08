@@ -20,5 +20,9 @@ async function getMusicData(): Promise<MusicApiResponse | null> {
 
 export default async function MusicPage() {
   const response = await getMusicData();
-  return <MusicDashboard response={response} />;
+  return <MusicDashboard
+    response={response}
+    spotifyPlaylist={process.env.SPOTIFY_EMBED_URL}
+    spotifyLive={process.env.SPOTIFY_PUBLISH_PLAYBACK === "true"}
+  />;
 }

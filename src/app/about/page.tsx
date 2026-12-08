@@ -6,8 +6,8 @@ import { ArrowLeft, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function About() {
-    const [repoCount, setRepoCount] = useState<number | string>("52");
-    const [starCount, setStarCount] = useState<number | string>("18");
+    const [repoCount, setRepoCount] = useState<number | string>("—");
+    const [starCount, setStarCount] = useState<number | string>("—");
     const [forkCount, setForkCount] = useState<number | string>("—");
     const [followers, setFollowers] = useState<number | string>("—");
     const [homeUrl, setHomeUrl] = useState("/");
@@ -29,15 +29,15 @@ export default function About() {
                 const userRes = await fetch("https://api.github.com/users/VariableThe");
                 if (userRes.ok) {
                     const userData = await userRes.json();
-                    if (userData.public_repos) setRepoCount(userData.public_repos);
-                    if (userData.followers) setFollowers(userData.followers);
+                    if (typeof userData.public_repos === "number") setRepoCount(userData.public_repos);
+                    if (typeof userData.followers === "number") setFollowers(userData.followers);
                 }
                 const reposRes = await fetch("https://api.github.com/users/VariableThe/repos?per_page=100");
                 if (reposRes.ok) {
                     const reposData = await reposRes.json();
                     const totalStars = reposData.reduce((acc: number, r: { stargazers_count?: number }) => acc + (r.stargazers_count || 0), 0);
                     const totalForks = reposData.reduce((acc: number, r: { forks_count?: number }) => acc + (r.forks_count || 0), 0);
-                    if (totalStars > 0) setStarCount(totalStars);
+                    if (totalStars >= 0) setStarCount(totalStars);
                     if (totalForks >= 0) setForkCount(totalForks);
                 }
             } catch {
@@ -70,7 +70,7 @@ export default function About() {
         {
             year: "2026",
             role: "Open-source projects",
-            desc: "Shipped PaperCache — a reactive markdown notebook with live calculations and inline AI (8 stars). Built Omelette, an OpenRouter extension for Raycast and Vicinae. Published Vinyl, a macOS menu bar lyrics app in Swift."
+            desc: "Shipped PaperCache — a reactive markdown notebook with live calculations and inline AI. Built Omelette, an OpenRouter extension for Raycast and Vicinae. Published Vinyl, a macOS menu bar lyrics app in Swift."
         },
         {
             year: "2025",

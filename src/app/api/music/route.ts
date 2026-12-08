@@ -4,13 +4,14 @@
 import { NextResponse } from "next/server";
 import { aggregateMusicData } from "@/lib/music/aggregator";
 
-// Next.js route segment config: revalidate every 20 minutes
-export const revalidate = 1200;
-export const dynamic = "force-dynamic"; // always run, use ISR caching
+// Recompute on CDN cache misses so new snapshots are picked up.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     const { data, providers } = await aggregateMusicData();
+
+    if (!providers.length) return NextResponse.json({ error: "No listening snapshot" }, { status: 503 });
 
     return NextResponse.json(
       {
@@ -20,14 +21,14 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "s-maxage=1200, stale-while-revalidate=120",
+          "Cache-Control": "public, max-age=0, s-maxage=1200, stale-while-revalidate=120",
         },
       }
     );
   } catch (error) {
     console.error("[/api/music] Aggregation failed:", error);
     return NextResponse.json(
-      { error: "Failed to aggregate music data", details: String(error) },
+      { error: "Failed to aggregate music data" },
       { status: 500 }
     );
   }
