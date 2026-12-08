@@ -1,5 +1,8 @@
 import fs from "fs";
 import path from "path";
+import os from "node:os";
+import { createHash } from "node:crypto";
+import { summarizeExportActivity, type ExportActivity } from "../exportActivity";
 import type { MusicProvider } from "./provider";
 import type { ProviderResult, NormalizedTrack, NormalizedAlbum, MusicStats } from "../types";
 
@@ -39,6 +42,8 @@ interface SpotifyPlaylist {
 }
 
 interface SpotifyCache {
+  schemaVersion: 2;
+  exportActivity?: ExportActivity;
   cachedAt: string;
   mtimes: Record<string, string>;
   tracks: NormalizedTrack[];
@@ -65,11 +70,13 @@ function albumKey(artist: string, album: string): string {
 const DATA_DIR = "spotify";
 
 function getDataPath(): string {
-  return path.join(process.cwd(), "public", "music", DATA_DIR);
+  return process.env.SPOTIFY_EXPORT_DIR || path.join(process.cwd(), "public", "music", DATA_DIR);
 }
 
 function getCachePath(): string {
-  return path.join(process.cwd(), "public", "music", "spotify-cache.json");
+  if (!process.env.SPOTIFY_EXPORT_DIR) return path.join(process.cwd(), "public", "music", "spotify-cache.json");
+  const id = createHash("sha256").update(path.resolve(getDataPath())).digest("hex").slice(0, 16);
+  return path.join(os.tmpdir(), `portfolio-spotify-${id}.json`);
 }
 
 const STREAMING_FILE = "StreamingHistory_music_0.json";
@@ -138,6 +145,8 @@ export class SpotifyProvider implements MusicProvider {
       if (!fs.existsSync(cachePath)) return null;
       const raw = JSON.parse(fs.readFileSync(cachePath, "utf-8")) as SpotifyCache;
 
+      if (raw.schemaVersion !== 2) return null;
+      if (Object.keys(raw.mtimes).length !== Object.keys(currentMtimes).length) return null;
       for (const [file, mtime] of Object.entries(currentMtimes)) {
         if (raw.mtimes[file] !== mtime) return null;
       }
@@ -155,7 +164,13 @@ export class SpotifyProvider implements MusicProvider {
     try {
       const dir = path.dirname(cachePath);
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(cachePath, JSON.stringify(data, null, 2));
+      const temp = `${cachePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
+      try {
+        fs.writeFileSync(temp, JSON.stringify(data, null, 2), { mode: 0o600, flag: "wx" });
+        fs.renameSync(temp, cachePath);
+      } finally {
+        fs.rmSync(temp, { force: true });
+      }
     } catch (e) {
       console.warn("[Spotify] Cache save failed:", e);
     }
@@ -353,9 +368,12 @@ export class SpotifyProvider implements MusicProvider {
 
     // ── Build result & cache ──────────────────────────────────────────────────
 
-    const result: ProviderResult = { allTracks, allAlbums, stats };
+    const exportActivity = summarizeExportActivity(rawStreams);
+    const result: ProviderResult = { allTracks, allAlbums, stats, exportActivity };
 
     this.saveCache(cachePath, {
+      schemaVersion: 2,
+      exportActivity,
       cachedAt: new Date().toISOString(),
       mtimes: currentMtimes,
       tracks: allTracks,
@@ -369,6 +387,6 @@ export class SpotifyProvider implements MusicProvider {
   // ── Build from cache ────────────────────────────────────────────────────────
 
   private buildProviderResult(cache: SpotifyCache): ProviderResult {
-    return { allTracks: cache.tracks, allAlbums: cache.albums, stats: cache.stats };
+    return { allTracks: cache.tracks, allAlbums: cache.albums, stats: cache.stats, exportActivity: cache.exportActivity };
   }
 }

@@ -144,21 +144,6 @@ function computeGenreDistribution(tracks: NormalizedTrack[]): { genre: string; c
     .slice(0, 15);
 }
 
-// ─── Listening heatmap ────────────────────────────────────────────────────────
-
-function computeHeatmap(tracks: NormalizedTrack[]): { date: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const t of tracks) {
-    const date = t.lastPlayed ?? t.playedAt;
-    if (!date) continue;
-    const key = date.toISOString().slice(0, 10); // YYYY-MM-DD
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return Array.from(counts.entries())
-    .map(([date, count]) => ({ date, count }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-}
-
 // ─── Merge stats ──────────────────────────────────────────────────────────────
 
 function mergeStats(partials: Array<Partial<MusicStats>>): MusicStats {
@@ -398,7 +383,12 @@ export async function aggregateMusicData(): Promise<{
 
   // ── Computed cross-cutting data ──
   const genreDistribution = computeGenreDistribution(allTracks);
-  const listeningHeatmap = computeHeatmap(allTracks);
+  const activity = providerResults.find((p) => p.exportActivity)?.exportActivity;
+  const listeningHeatmap = activity?.daily ?? [];
+  const exportActivity = activity && {
+    firstDay: activity.firstDay, lastDay: activity.lastDay, streamRows: activity.streamRows,
+    timedRows: activity.timedRows, listenedMs: activity.listenedMs,
+  };
 
   // ── Merge stats ──
   const statsPartials = providerResults.map((r) => r.stats ?? {});
@@ -433,6 +423,7 @@ export async function aggregateMusicData(): Promise<{
     todaysPick,
     genreDistribution,
     listeningHeatmap,
+    exportActivity,
     stats,
   };
 

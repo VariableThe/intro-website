@@ -2,6 +2,8 @@
 // All data flowing through the music dashboard uses these normalized interfaces.
 // Every provider (Spotify, Apple XML, future providers) must map to these types.
 
+import type { ExportActivity } from "./exportActivity";
+
 export type MusicSource = "spotify" | "appleXml";
 
 // ─── Core Entities ─────────────────────────────────────────────────────────────
@@ -108,6 +110,7 @@ export interface MusicStats {
 // ─── Provider Result ──────────────────────────────────────────────────────────
 
 export interface ProviderResult {
+  exportActivity?: ExportActivity;
   nowPlaying?: NowPlayingTrack | null;
   recentlyPlayed?: NormalizedTrack[];
   topTracks?: TopItems<NormalizedTrack>;
@@ -144,6 +147,7 @@ export interface MusicData {
   // Combined
   genreDistribution: { genre: string; count: number }[];
   listeningHeatmap: { date: string; count: number }[];
+  exportActivity?: Omit<ExportActivity, "daily">;
   stats: MusicStats;
 }
 

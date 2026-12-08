@@ -3,6 +3,14 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const url = request.nextUrl;
+  // Legacy imports stay available to the server-side parser, not as web downloads.
+  let pathname = url.pathname;
+  try { pathname = decodeURIComponent(pathname); } catch { /* keep the original path */ }
+  pathname = pathname.toLowerCase();
+  if (pathname.startsWith("/music/spotify/") ||
+      /^\/music\/(?:library(?:-backup-[^/]+)?\.xml|(?:library-parsed|spotify-cache|artwork-cache)\.json)\/?$/.test(pathname)) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
   const rawHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.hostname;
   const hostname = rawHost.split(",")[0].trim().split(":")[0].toLowerCase();
 

@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Calendar } from "lucide-react";
+import type { ExportActivity } from "@/lib/music/exportActivity";
 
 interface Props {
-  heatmap: { date: string; count: number }[];
+  heatmap: ExportActivity["daily"];
+  coverage: Omit<ExportActivity, "daily">;
 }
 
 interface DayCell {
@@ -25,7 +27,7 @@ function formatMonthYear(dateStr?: string): string {
   }
 }
 
-export function ListeningTimeline({ heatmap }: Props) {
+export function ListeningTimeline({ heatmap, coverage }: Props) {
   const [hoveredDay, setHoveredDay] = useState<DayCell | null>(null);
 
   const { weeks, totalActivity, maxActivity } = useMemo(() => {
@@ -40,9 +42,9 @@ export function ListeningTimeline({ heatmap }: Props) {
     const endDate = new Date(latestDateStr);
 
     // Adjust to end on Saturday so weeks align cleanly
-    const daysToSubtract = 364 + endDate.getDay();
+    const daysToSubtract = 364 + endDate.getUTCDay();
     const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - daysToSubtract);
+    startDate.setUTCDate(startDate.getUTCDate() - daysToSubtract);
 
     const allDays: DayCell[] = [];
     let total = 0;
@@ -51,7 +53,7 @@ export function ListeningTimeline({ heatmap }: Props) {
     // First pass: find max activity
     for (let i = 0; i < 371; i++) {
       const d = new Date(startDate);
-      d.setDate(d.getDate() + i);
+      d.setUTCDate(d.getUTCDate() + i);
       if (d > endDate) break;
       const dateStr = d.toISOString().slice(0, 10);
       const count = dataMap.get(dateStr) ?? 0;
@@ -62,7 +64,7 @@ export function ListeningTimeline({ heatmap }: Props) {
     // Second pass: build cells
     for (let i = 0; i < 371; i++) {
       const d = new Date(startDate);
-      d.setDate(d.getDate() + i);
+      d.setUTCDate(d.getUTCDate() + i);
       if (d > endDate) break;
       const dateStr = d.toISOString().slice(0, 10);
       const count = dataMap.get(dateStr) ?? 0;
@@ -80,7 +82,7 @@ export function ListeningTimeline({ heatmap }: Props) {
         dateStr,
         count,
         level,
-        dayOfWeek: d.getDay(),
+        dayOfWeek: d.getUTCDay(),
       });
     }
 
@@ -142,10 +144,10 @@ export function ListeningTimeline({ heatmap }: Props) {
             </div>
             <div>
               <h2 className="font-mono text-xs uppercase tracking-widest text-foreground/50">
-                Listening Activity
+                Spotify export activity
               </h2>
               <p className="text-foreground/40 text-xs font-mono">
-                Daily listening frequency over the past year
+                {coverage.firstDay} to {coverage.lastDay} · India time
               </p>
             </div>
           </div>
@@ -153,7 +155,7 @@ export function ListeningTimeline({ heatmap }: Props) {
             <span className="text-sm font-bold text-foreground">
               {totalActivity.toLocaleString()}
             </span>{" "}
-            <span className="text-xs text-foreground/40">plays logged</span>
+            <span className="text-xs text-foreground/40">streams shown</span>
           </div>
         </div>
 
@@ -217,7 +219,7 @@ export function ListeningTimeline({ heatmap }: Props) {
           {hoveredDay ? (
             <div className="text-foreground flex items-center gap-2">
               <span className="font-bold text-primary">
-                {hoveredDay.count} play{hoveredDay.count === 1 ? "" : "s"}
+                {hoveredDay.count} stream{hoveredDay.count === 1 ? "" : "s"}
               </span>
               <span className="text-foreground/40">on {hoveredDay.dateStr}</span>
             </div>
@@ -242,8 +244,12 @@ export function ListeningTimeline({ heatmap }: Props) {
       </div>
 
       <div className="mt-8 pt-4 border-t border-border/40 text-xs font-mono text-foreground/30 flex justify-between items-center">
-        <span>Daily timestamps from Apple Music & Spotify</span>
-        <span>Peak: {maxActivity} plays/day</span>
+        <span>
+          {coverage.streamRows.toLocaleString()} streams in export
+          {coverage.timedRows > 0 && ` · ${Math.round(coverage.listenedMs / 60000).toLocaleString()} recorded min`}
+          {coverage.timedRows > 0 && coverage.timedRows < coverage.streamRows ? " (timed rows)" : ""}
+        </span>
+        <span>Peak: {maxActivity} streams/day</span>
       </div>
     </div>
   );

@@ -7,6 +7,8 @@
 
 import fs from "fs";
 import path from "path";
+import os from "node:os";
+import { createHash } from "node:crypto";
 import type { MusicProvider } from "./provider";
 import type { ProviderResult, NormalizedTrack, NormalizedAlbum } from "../types";
 import { parseAppleLibraryXml, type RawAppleTrack } from "../xmlParser";
@@ -22,7 +24,9 @@ function getXmlPath(): string {
 }
 
 function getParsedCachePath(): string {
-  return path.join(process.cwd(), "public", "music", "library-parsed.json");
+  if (!process.env.APPLE_XML_PATH) return path.join(process.cwd(), "public", "music", "library-parsed.json");
+  const id = createHash("sha256").update(path.resolve(getXmlPath())).digest("hex").slice(0, 16);
+  return path.join(os.tmpdir(), `portfolio-apple-${id}.json`);
 }
 
 // ─── Parsed cache ─────────────────────────────────────────────────────────────
@@ -59,7 +63,13 @@ function saveParsedCache(data: ParsedLibraryCache): void {
     const cachePath = getParsedCachePath();
     const dir = path.dirname(cachePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(cachePath, JSON.stringify(data, null, 2));
+    const temp = `${cachePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
+    try {
+      fs.writeFileSync(temp, JSON.stringify(data, null, 2), { mode: 0o600, flag: "wx" });
+      fs.renameSync(temp, cachePath);
+    } finally {
+      fs.rmSync(temp, { force: true });
+    }
   } catch (e) {
     console.error("[AppleXml] Failed to save parsed cache:", e);
   }
