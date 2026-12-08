@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import os from "node:os";
 import { createHash } from "node:crypto";
+import { summarizeExportActivity, type ExportActivity } from "../exportActivity";
 import type { MusicProvider } from "./provider";
 import type { ProviderResult, NormalizedTrack, NormalizedAlbum, MusicStats } from "../types";
 
@@ -41,6 +42,8 @@ interface SpotifyPlaylist {
 }
 
 interface SpotifyCache {
+  schemaVersion: 2;
+  exportActivity?: ExportActivity;
   cachedAt: string;
   mtimes: Record<string, string>;
   tracks: NormalizedTrack[];
@@ -142,6 +145,7 @@ export class SpotifyProvider implements MusicProvider {
       if (!fs.existsSync(cachePath)) return null;
       const raw = JSON.parse(fs.readFileSync(cachePath, "utf-8")) as SpotifyCache;
 
+      if (raw.schemaVersion !== 2) return null;
       if (Object.keys(raw.mtimes).length !== Object.keys(currentMtimes).length) return null;
       for (const [file, mtime] of Object.entries(currentMtimes)) {
         if (raw.mtimes[file] !== mtime) return null;
@@ -364,9 +368,12 @@ export class SpotifyProvider implements MusicProvider {
 
     // ── Build result & cache ──────────────────────────────────────────────────
 
-    const result: ProviderResult = { allTracks, allAlbums, stats };
+    const exportActivity = summarizeExportActivity(rawStreams);
+    const result: ProviderResult = { allTracks, allAlbums, stats, exportActivity };
 
     this.saveCache(cachePath, {
+      schemaVersion: 2,
+      exportActivity,
       cachedAt: new Date().toISOString(),
       mtimes: currentMtimes,
       tracks: allTracks,
@@ -380,6 +387,6 @@ export class SpotifyProvider implements MusicProvider {
   // ── Build from cache ────────────────────────────────────────────────────────
 
   private buildProviderResult(cache: SpotifyCache): ProviderResult {
-    return { allTracks: cache.tracks, allAlbums: cache.albums, stats: cache.stats };
+    return { allTracks: cache.tracks, allAlbums: cache.albums, stats: cache.stats, exportActivity: cache.exportActivity };
   }
 }

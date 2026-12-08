@@ -156,13 +156,13 @@ export function MusicDashboard({ response: initialResponse, spotifyPlaylist, spo
         )}
 
         {/* ── Genre Map + Listening Timeline (two col) ── */}
-        {hasApple && (
+        {(hasApple || data.exportActivity) && (
           <Section className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            {data.genreDistribution.length > 0 && (
+            {hasApple && data.genreDistribution.length > 0 && (
               <GenreMap distribution={data.genreDistribution} />
             )}
-            {data.listeningHeatmap.length > 0 && (
-              <ListeningTimeline heatmap={data.listeningHeatmap} />
+            {data.exportActivity && data.listeningHeatmap.length > 0 && (
+              <ListeningTimeline heatmap={data.listeningHeatmap} coverage={data.exportActivity} />
             )}
           </Section>
         )}
