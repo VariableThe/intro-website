@@ -8,7 +8,7 @@ export function ModeToggle() {
     const { setTheme, theme } = useTheme()
 
     return (
-        <div className="fixed top-5 right-5 z-50">
+        <div className="site-theme-toggle fixed top-5 right-5 z-50">
             <button
                 onClick={() => setTheme(theme === "light" ? "dark" : "light")}
                 className="p-2 text-foreground/50 hover:text-foreground transition-colors"

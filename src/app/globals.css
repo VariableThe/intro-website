@@ -206,3 +206,52 @@
     box-shadow: 0 4px 20px oklch(0 0 0 / 0.3);
   }
 }
+/* Portfolio identity carries from the 3D index into the existing routed pages. */
+:root {
+  --primary: #a62159;
+  --ring: #a62159;
+}
+.dark {
+  --background: #110c16;
+  --card: #1a1220;
+  --popover: #1a1220;
+  --primary: #ff91c4;
+  --primary-foreground: #160c1a;
+  --ring: #74e8ed;
+  --border: #36273c;
+}
+.portfolio-scene {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 53% 43%, #502333 0%, #261628 37%, #0d0912 75%);
+}
+.portfolio-scene canvas {display:block;width:100%;height:100%}
+.dark body:not(:has(#portfolio-top)) main {
+  background-image: radial-gradient(ellipse at 95% 0%, #d1398b17, transparent 42%), radial-gradient(ellipse at 5% 38%, #44c8d113, transparent 38%);
+}
+@media(prefers-reduced-motion:reduce) {
+  html:has(#portfolio-top) {scroll-behavior:auto!important}
+}
+.portfolio-motion-toggle {
+  position: fixed;
+  right: clamp(.8rem, 3vw, 2rem);
+  bottom: clamp(.7rem, 2.5vh, 1.6rem);
+  z-index: 6;
+  min-height: 44px;
+  padding: .3rem .65rem;
+  border: 1px solid #ffb2dd60;
+  background: #140d19ef;
+  color: #ffe8f4;
+  cursor: pointer;
+  text-transform: uppercase;
+  font: 600 .64rem var(--font-geist-mono), monospace;
+  letter-spacing: .05em;
+}
+.portfolio-motion-toggle:focus-visible {outline:2px solid #74e8ed;outline-offset:3px}
+@media(prefers-reduced-motion:reduce) {.portfolio-motion-toggle{display:none}}
+
+body:has(#portfolio-top) .site-theme-toggle {display:none}
+body:has(#portfolio-top) .site-custom-cursor {display:none}
+@media(pointer:coarse) {.site-custom-cursor{display:none}}
