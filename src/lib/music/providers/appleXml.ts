@@ -292,6 +292,5 @@ function hydrateAlbums(albums: NormalizedAlbum[]): NormalizedAlbum[] {
   return albums.map((a) => ({
     ...a,
     dateAdded: a.dateAdded ? new Date(a.dateAdded) : undefined,
-    tracks: a.tracks ? hydrateTracks(a.tracks) : undefined,
   }));
 }

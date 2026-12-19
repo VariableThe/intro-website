@@ -74,6 +74,18 @@ function mergeTrack(a: NormalizedTrack, b: NormalizedTrack): NormalizedTrack {
   };
 }
 
+// ─── Album track lists ────────────────────────────────────────────────────────
+// Nested album tracks are only read by the album modal's tracklist, so albums
+// leave the aggregator with just those fields. Provider caches keep full tracks.
+
+function slimAlbumTracks(album: NormalizedAlbum): NormalizedAlbum {
+  if (!album.tracks) return album;
+  return {
+    ...album,
+    tracks: album.tracks.map(({ id, title, duration, playCount }) => ({ id, title, duration, playCount })),
+  };
+}
+
 // ─── "Hidden Gems" computation ─────────────────────────────────────────────────
 // Albums with high play count relative to library average, inferred to be
 // under-appreciated by looking at genre diversity and Spotify popularity (if available).
@@ -265,7 +277,7 @@ export async function aggregateMusicData(): Promise<{
       deduplicatedAlbumMap.set(key, album);
     }
   }
-  const allAlbums = Array.from(deduplicatedAlbumMap.values());
+  const allAlbums = Array.from(deduplicatedAlbumMap.values()).map(slimAlbumTracks);
 
   // ── Apple XML derived sections ──
   const onRepeatAllTime = [...allTracks]

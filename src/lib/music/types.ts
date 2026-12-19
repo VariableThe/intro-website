@@ -50,6 +50,10 @@ export interface NormalizedArtist {
   albums?: string[]; // album names
 }
 
+// The track fields an album's tracklist shows (AlbumModal). Albums sent to the
+// page carry only these; providers may still hold full tracks here.
+export type AlbumTrack = Pick<NormalizedTrack, "id" | "title" | "duration" | "playCount">;
+
 export interface NormalizedAlbum {
   source: MusicSource;
   id: string;
@@ -64,7 +68,7 @@ export interface NormalizedAlbum {
   loved?: boolean;
   dateAdded?: Date;
   totalPlayCount?: number;
-  tracks?: NormalizedTrack[]; // full track list when available
+  tracks?: AlbumTrack[]; // track list when available
 }
 
 // ─── Now Playing ──────────────────────────────────────────────────────────────
