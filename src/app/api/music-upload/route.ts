@@ -3,7 +3,8 @@
 // Saves it as public/music/library.xml, then clears the parsed cache so
 // the next API call triggers a fresh parse + artwork enrichment.
 //
-// Protected by ADMIN_SECRET env var (sent as Authorization: Bearer <secret>)
+// Protected by ADMIN_SECRET env var (sent as Authorization: Bearer <secret>).
+// Uploads are rejected while ADMIN_SECRET is not set.
 
 import { NextResponse, type NextRequest } from "next/server";
 import fs from "fs";
@@ -15,11 +16,12 @@ const PARSED_CACHE_PATH = path.join(process.cwd(), "public", "music", "library-p
 export async function POST(request: NextRequest) {
   // Auth check
   const adminSecret = process.env.ADMIN_SECRET;
-  if (adminSecret) {
-    const auth = request.headers.get("authorization");
-    if (!auth || auth !== `Bearer ${adminSecret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!adminSecret) {
+    return NextResponse.json({ error: "Uploads are disabled: ADMIN_SECRET is not set on the server" }, { status: 503 });
+  }
+  const auth = request.headers.get("authorization");
+  if (!auth || auth !== `Bearer ${adminSecret}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
