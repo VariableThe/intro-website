@@ -204,23 +204,40 @@ function parseSequential(xml: string): PlistDict {
   return parseDictContent(dictMatch[1]);
 }
 
+const XML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** Decodes character references (&#38;, &#x26;) and the five predefined XML entities. */
+function decodeXmlEntities(text: string): string {
+  if (!text.includes("&")) return text;
+  return text.replace(
+    /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g,
+    (entity: string, dec?: string, hex?: string, name?: string) => {
+      if (name) return XML_ENTITIES[name];
+      const codePoint = hex ? parseInt(hex, 16) : Number(dec);
+      return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
+    }
+  );
+}
+
 function parseDictContent(content: string): PlistDict {
   const result: PlistDict = {};
-  const tagPattern = /<(key|string|integer|real|true|false|date|data|array|dict)(\s[^>]*)?>(?:([\s\S]*?)<\/\1>)?/g;
+  // Booleans are self-closing (<true/>, <false/>), so they need their own alternative.
+  const tagPattern = /<(key|string|integer|real|true|false|date|data|array|dict)(\s[^>]*)?>(?:([\s\S]*?)<\/\1>)?|<(true|false)\/>/g;
   
   let match;
   let lastKey: string | null = null;
   
   while ((match = tagPattern.exec(content)) !== null) {
-    const [fullMatch, tag, , value] = match;
+    const [fullMatch, openTag, , value, emptyTag] = match;
+    const tag = openTag ?? emptyTag;
     
     if (tag === "key") {
-      lastKey = value?.trim() ?? null;
+      lastKey = value !== undefined ? decodeXmlEntities(value.trim()) : null;
     } else if (lastKey !== null) {
       switch (tag) {
         case "string":
         case "date":
-          result[lastKey] = value?.trim() ?? "";
+          result[lastKey] = decodeXmlEntities(value?.trim() ?? "");
           break;
         case "integer":
           result[lastKey] = parseInt(value?.trim() ?? "0", 10);
@@ -260,15 +277,16 @@ function parseDictContent(content: string): PlistDict {
 
 function parseArrayContent(content: string): PlistValue[] {
   const result: PlistValue[] = [];
-  const tagPattern = /<(string|integer|real|true|false|date|dict|array)(\s[^>]*)?>(?:([\s\S]*?)<\/\1>)?/g;
+  const tagPattern = /<(string|integer|real|true|false|date|dict|array)(\s[^>]*)?>(?:([\s\S]*?)<\/\1>)?|<(true|false)\/>/g;
   
   let match;
   while ((match = tagPattern.exec(content)) !== null) {
-    const [, tag, , value] = match;
+    const [, openTag, , value, emptyTag] = match;
+    const tag = openTag ?? emptyTag;
     switch (tag) {
       case "string":
       case "date":
-        result.push(value?.trim() ?? "");
+        result.push(decodeXmlEntities(value?.trim() ?? ""));
         break;
       case "integer":
         result.push(parseInt(value?.trim() ?? "0", 10));
