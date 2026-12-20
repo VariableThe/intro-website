@@ -172,7 +172,6 @@ export class SpotifyProvider implements MusicProvider {
   private hydrateAlbumDates(albums: NormalizedAlbum[]): void {
     for (const a of albums) {
       if (a.dateAdded) a.dateAdded = new Date(a.dateAdded);
-      if (a.tracks) this.hydrateTrackDates(a.tracks);
     }
   }
 

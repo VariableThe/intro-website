@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import type { MusicApiResponse, NormalizedAlbum, NormalizedArtist } from "@/lib/music/types";
+import type { MusicApiResponse, NormalizedAlbum } from "@/lib/music/types";
 
 // ─── Lazy-import all dashboard components ─────────────────────────────────────
 // This keeps the initial bundle small and lets each section load independently.
@@ -20,7 +20,6 @@ import { OldestNewest } from "./OldestNewest";
 import { GenreMap } from "./GenreMap";
 import { ListeningTimeline } from "./ListeningTimeline";
 import { AlbumModal } from "./AlbumModal";
-import { ArtistModal } from "./ArtistModal";
 
 interface Props {
   response: MusicApiResponse | null;
@@ -48,7 +47,6 @@ function Section({
 
 export function MusicDashboard({ response }: Props) {
   const [selectedAlbum, setSelectedAlbum] = useState<NormalizedAlbum | null>(null);
-  const [selectedArtist, setSelectedArtist] = useState<NormalizedArtist | null>(null);
 
   // ── Empty / Error state ──
   if (!response || !response.data) {
@@ -194,11 +192,6 @@ export function MusicDashboard({ response }: Props) {
       <AlbumModal
         album={selectedAlbum}
         onClose={() => setSelectedAlbum(null)}
-      />
-      <ArtistModal
-        artist={selectedArtist}
-        allTracks={data.allAlbums.flatMap((a) => a.tracks ?? [])}
-        onClose={() => setSelectedArtist(null)}
       />
     </>
   );
