@@ -596,7 +596,7 @@ export default function Projects() {
                     transition={{ duration: 0.2 }}
                     className="mb-16"
                 >
-                    <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">Projects</h1>
+                    <h1 className="site-page-title">Projects</h1>
                     <p className="text-foreground/50 text-base max-w-2xl">
                         Open source tools and experiments from{" "}
                         <a href="https://github.com/VariableThe" target="_blank" rel="noreferrer"

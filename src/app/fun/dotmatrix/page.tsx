@@ -20,7 +20,7 @@ export default function DotMatrixPage() {
         </Link>
 
         <div className="mb-10">
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">DotMatrix Mirror</h1>
+          <h1 className="site-page-title">DotMatrix Mirror</h1>
           <p className="text-foreground/50 text-base">
             Your webcam as an LED wall. Press start, allow the camera, tune the dots.
           </p>

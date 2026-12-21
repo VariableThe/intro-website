@@ -54,7 +54,7 @@ export default function Blog() {
           transition={{ duration: 0.2 }}
           className="mb-16"
         >
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">Blog</h1>
+          <h1 className="site-page-title">Blog</h1>
           <p className="text-foreground/50 text-base">
             Writing about things I&apos;ve built, broken, or figured out.
           </p>

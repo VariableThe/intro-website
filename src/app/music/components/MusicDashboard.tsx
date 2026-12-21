@@ -76,7 +76,7 @@ export function MusicDashboard({ response }: Props) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+          <h1 className="site-page-title">
             Music
           </h1>
           <p className="text-foreground/50 text-base">

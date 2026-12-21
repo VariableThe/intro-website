@@ -105,7 +105,7 @@ export default function Fun() {
           transition={{ duration: 0.2 }}
           className="mb-14"
         >
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">Fun</h1>
+          <h1 className="site-page-title">Fun</h1>
           <p className="text-foreground/50 text-base">
             Non-code stuff. Physical making, 3D, games, and other things that don&apos;t fit anywhere else.
           </p>

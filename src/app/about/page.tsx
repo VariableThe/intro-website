@@ -100,7 +100,7 @@ export default function About() {
     ];
 
     return (
-        <main className="min-h-screen w-full bg-background p-6 md:p-12 lg:p-20 pt-16 md:pt-20">
+        <main aria-label="About" className="min-h-screen w-full bg-background p-6 md:p-12 lg:p-20 pt-16 md:pt-20">
 
             <div className="max-w-5xl mx-auto">
 
@@ -110,24 +110,26 @@ export default function About() {
                     <span>Home</span>
                 </Link>
 
-                <div className="flex flex-col lg:flex-row gap-16 lg:gap-24">
+                <div className="flex flex-col lg:flex-row gap-14 lg:gap-20">
 
                     {/* Left column */}
-                    <div className="lg:w-80 shrink-0">
+                    <div className="min-w-0 shrink-0 lg:w-[38%]">
+                        <header className="about-profile">
+                            <h1 className="site-page-title">
+                                Creative Developer{" "}
+                                <span className="about-role-company">at AEOS</span>
+                            </h1>
+                            <p className="about-role-previous">Previously AI Intern at EO2 Exp</p>
+                            <p className="about-profile-copy">
+                                CS &amp; FinTech student at MIT. Into open source, native apps, security, and making physical things.
+                            </p>
+                        </header>
+
                         <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.22 }}
                         >
-                            <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
-                                Aditya<br />
-                                <span className="text-primary">Sharma</span>
-                            </h1>
-                            <p className="text-foreground/60 text-base leading-relaxed mt-4 mb-8">
-                                <strong className="block text-foreground">Creative Developer at AEOS</strong>
-                                <span className="block mb-5">Previously AI Intern at EO2 Exp</span>
-                                CS &amp; FinTech student at MIT. Into open source, native apps, security, and making physical things.
-                            </p>
 
                             {/* Stats grid */}
                             <div className="grid grid-cols-2 gap-x-8 gap-y-5 mb-10">
@@ -191,7 +193,7 @@ export default function About() {
                     </div>
 
                     {/* Right column — Timeline */}
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                         <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}

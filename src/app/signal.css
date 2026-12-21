@@ -162,26 +162,6 @@ body:has(.folio) button[title="Toggle theme"] svg {
 .folio-footer nav:last-child { gap: clamp(2px, .9vw, 18px); }
 .folio-footer nav:last-child a { width: 44px; }
 .folio-footer nav:last-child svg { width: 20px; height: 20px; stroke-width: 1.7; }
-.folio-signoff {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: clamp(225px, 41svh, 390px);
-  margin: 0 var(--inset);
-  padding: 50px 0 70px;
-  border-top: 1px solid color-mix(in srgb, var(--paper) 19%, transparent);
-}
-.folio-signoff-name {
-  position: relative;
-  max-width: 100%;
-  font-size: clamp(1.75rem, 4vw, 3.7rem);
-  letter-spacing: -.075em;
-  line-height: 1.1;
-  color: var(--paper);
-  text-align: center;
-}
-.folio-signoff-name:is(svg) { width: clamp(182px, 26vw, 370px); height: auto; }
-
 @media (max-width: 760px) {
   body:has(.folio) { --inset: max(18px, 5vw); --edge: max(14px, 2.5svh); }
   .folio-header { gap: max(10px, 3.5vw); padding-right: 93px; }

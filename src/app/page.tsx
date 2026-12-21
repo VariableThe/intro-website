@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { DisplayName } from "@/components/DisplayName";
 import Link from "next/link";
 import personalLogo from "./icon.png";
 import { Github, Linkedin, Twitter, Instagram, Mail, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -73,9 +72,6 @@ export default function Home() {
           </nav>
         </footer>
       </div>
-      <footer id="signoff" className="folio-signoff">
-        <DisplayName />
-      </footer>
     </main>
   );
 }

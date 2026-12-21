@@ -137,7 +137,7 @@ export default function BlogPost({ params }: { params: Promise<{ slug: string }>
             <span>{post.tags.length} Tags</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-6 leading-tight">
+          <h1 className="site-page-title site-page-title--article">
             {post.title}
           </h1>
 

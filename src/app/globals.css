@@ -128,20 +128,69 @@
   }
   body {
     @apply bg-background text-foreground selection:bg-primary selection:text-primary-foreground;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: var(--font-geist-mono);
   }
-  /* Mono only for labels, tags, code */
-  .font-mono {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
+  :where(button, input, select, textarea) {
+    font-family: inherit;
   }
 }
 
 @layer components {
+  .site-page-title {
+    margin-block-end: .75rem;
+    font-size: clamp(2rem, 4.35vw, 3.75rem);
+    font-weight: 540;
+    line-height: 1.1;
+    letter-spacing: -.072em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .site-page-title--article {
+    max-inline-size: 25ch;
+    margin-block-end: 1.5rem;
+    font-size: clamp(1.8rem, 4.15vw, 3.45rem);
+    line-height: 1.13;
+  }
+
+  .about-profile {
+    margin-block-end: clamp(1.8rem, 5vw, 3rem);
+  }
+
+  .about-profile .site-page-title {
+    max-inline-size: 22ch;
+    font-size: clamp(1.72rem, 3.05vw, 2.5rem);
+    font-weight: 565;
+    line-height: 1.12;
+  }
+
+  .about-role-company {
+    white-space: nowrap;
+    color: var(--primary);
+  }
+
+  .dark .about-role-company {
+    color: #ff5c52;
+  }
+
+  .about-role-previous {
+    margin-block-end: 1.15rem;
+    font-weight: 520;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--foreground) 82%, var(--background));
+  }
+
+  .about-profile-copy {
+    max-inline-size: 40ch;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  }
+
   .blog-content {
     @apply text-foreground/85 leading-relaxed text-base md:text-lg space-y-6;
   }
   .blog-content h2 {
-    @apply text-2xl md:text-3xl font-black uppercase tracking-tight text-foreground mt-12 mb-5 pt-6 border-t border-border;
+    @apply text-2xl md:text-3xl font-semibold tracking-tight text-foreground mt-12 mb-5 pt-6 border-t border-border;
   }
   .blog-content h3 {
     @apply text-lg md:text-xl font-bold text-foreground mt-8 mb-3;
@@ -208,9 +257,9 @@
 }
 
 @font-face {
-  font-family: "Local Mono";
+  font-family: "Geist Mono";
   src: url("/fonts/geist-mono.woff2") format("woff2");
   font-display: swap;
   font-weight: 100 900;
 }
-:root { --font-geist-mono: "Local Mono", ui-monospace, monospace; }
+:root { --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }

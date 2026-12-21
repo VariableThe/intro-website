@@ -102,12 +102,12 @@ export function TodaysPick({ album, onAlbumClick }: TodaysPickProps) {
           </span>
 
           {/* Album title */}
-          <h1
+          <h2
             className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight"
             style={{ color: "var(--foreground)" }}
           >
             {album.title}
-          </h1>
+          </h2>
 
           {/* Artist */}
           <p

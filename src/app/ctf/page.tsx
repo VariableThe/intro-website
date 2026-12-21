@@ -449,7 +449,7 @@ export default function CtfPage() {
           transition={{ duration: 0.2 }}
           className="mb-16"
         >
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+          <h1 className="site-page-title">
             CTF Writeups
           </h1>
           <p className="text-foreground/50 text-base">

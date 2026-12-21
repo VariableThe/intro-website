@@ -48,7 +48,7 @@ export default async function WallpapersPage() {
 
         {/* Header */}
         <div className="mb-16">
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+          <h1 className="site-page-title">
             Wallpapers
           </h1>
           <p className="text-foreground/50 text-base">
