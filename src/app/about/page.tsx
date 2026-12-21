@@ -124,7 +124,9 @@ export default function About() {
                                 <span className="text-primary">Sharma</span>
                             </h1>
                             <p className="text-foreground/60 text-base leading-relaxed mt-4 mb-8">
-                                Nothing special — just building what I feel like. CS & FinTech student at MIT. Into open source, native apps, security, and making physical things.
+                                <strong className="block text-foreground">Creative Developer at AEOS</strong>
+                                <span className="block mb-5">Previously AI Intern at EO2 Exp</span>
+                                CS &amp; FinTech student at MIT. Into open source, native apps, security, and making physical things.
                             </p>
 
                             {/* Stats grid */}
@@ -155,10 +157,6 @@ export default function About() {
                                 <div>
                                     <div className="text-3xl font-black">3</div>
                                     <div className="text-xs text-foreground/45 font-mono uppercase tracking-wider mt-1">CTFs organised</div>
-                                </div>
-                                <div>
-                                    <div className="text-3xl font-black">2</div>
-                                    <div className="text-xs text-foreground/45 font-mono uppercase tracking-wider mt-1">internships</div>
                                 </div>
                                 <div>
                                     <div className="text-3xl font-black">7.16</div>

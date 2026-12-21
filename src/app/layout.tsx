@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 import { CustomCursor } from "@/components/CustomCursor";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -13,7 +7,7 @@ import { ModeToggle } from "@/components/ModeToggle";
 
 export const metadata: Metadata = {
   title: "Aditya Sharma",
-  description: "Building open-source tools, native apps, and whatever else feels interesting.",
+  description: "Creative Developer at AEOS. Previously AI Intern at EO2 Exp. Open-source tools, native apps and experiments.",
 };
 
 export default function RootLayout({
@@ -23,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistMono.variable} font-mono antialiased overflow-x-hidden`}>
+      <body className="font-mono antialiased overflow-x-hidden">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

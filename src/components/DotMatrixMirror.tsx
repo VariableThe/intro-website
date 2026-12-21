@@ -35,7 +35,7 @@ const DEFAULTS: Settings = {
   glyph: "circle",
 };
 
-const STORE_KEY = "dm-camera";
+
 
 function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -65,8 +65,7 @@ function fluidValue(nx: number, ny: number, t: number): number {
 }
 
 // ─── Ambient landing backdrop ────────────────────────────────────────────────
-// Idle: fluid + pointer-reactive dot field. On camera start the dots collect
-// into one orb on the right, hold, then bloom into a circular live mirror.
+// The ambient wave is separate. Only draw mirror frames after opt-in.
 
 function AmbientMirror({
   cols,
@@ -114,10 +113,10 @@ function AmbientMirror({
   const handleCamera = useCallback(async () => {
     if (stageRef.current === "busy") return;
     if (stageRef.current === "mirror") {
-      // Fade the mirror out
       targetRef.current = 0;
-      setStageBoth("busy");
-      window.setTimeout(stopTracks, 700);
+      progressRef.current = 0;
+      stopTracks();
+      setStageBoth("idle");
       setNote(null);
       return;
     }
@@ -134,75 +133,31 @@ function AmbientMirror({
         video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
-      try {
-        window.localStorage.setItem(STORE_KEY, "granted");
-      } catch {
-        /* storage unavailable — mirror still works for this visit */
+      const video = videoRef.current;
+      if (!video) {
+        // User navigated away while the browser was asking permission.
+        stream.getTracks().forEach((track) => track.stop());
+        return;
       }
       streamRef.current = stream;
-      const video = videoRef.current;
-      if (video) {
-        video.srcObject = stream;
-        video.muted = true;
-        video.playsInline = true;
-        await video.play().catch(() => undefined);
-        liveRef.current = true;
-      }
+      video.srcObject = stream;
+      video.muted = true;
+      video.playsInline = true;
+      await video.play();
+      if (!videoRef.current) return;
+      liveRef.current = true;
       // Reveal only once frames are actually flowing
       targetRef.current = 1;
-      if (reducedMotion) progressRef.current = 1;
-    } catch {
-      try {
-        window.localStorage.setItem(STORE_KEY, "denied");
-      } catch {
-        /* ignore */
+      if (reducedMotion) {
+        progressRef.current = 1;
+        setStageBoth("mirror");
       }
+    } catch {
+      stopTracks();
       setStageBoth("idle");
       setNote("Camera blocked. Tap the button to retry.");
     }
   }, [reducedMotion, setStageBoth, stopTracks]);
-
-  // Silent restore on revisit when permission was already granted
-  useEffect(() => {
-    let cancelled = false;
-    try {
-      if (window.localStorage.getItem(STORE_KEY) !== "granted") return;
-    } catch {
-      return;
-    }
-    if (!navigator.mediaDevices?.getUserMedia) return;
-    (async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false,
-        });
-        if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        targetRef.current = 1;
-        setStageBoth("busy");
-        streamRef.current = stream;
-        const video = videoRef.current;
-        if (video) {
-          video.srcObject = stream;
-          video.muted = true;
-          video.playsInline = true;
-          await video.play().catch(() => undefined);
-          liveRef.current = true;
-        }
-      } catch {
-        if (!cancelled) {
-          targetRef.current = 0;
-          setStageBoth("idle");
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [setStageBoth]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -214,12 +169,16 @@ function AmbientMirror({
     return () => io.disconnect();
   }, []);
 
-  // Render loop
+  // Stop the mirror loop entirely while idle, including on reduced motion.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    if (stage === "idle") {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     if (!sampleRef.current) sampleRef.current = document.createElement("canvas");
     const sample = sampleRef.current;
     const sctx = sample.getContext("2d", { willReadFrequently: true });
@@ -339,7 +298,7 @@ function AmbientMirror({
 
     rafRef.current = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [cols, reducedMotion, setStageBoth]);
+  }, [cols, reducedMotion, setStageBoth, stage]);
 
   useEffect(() => stopTracks, [stopTracks]);
 
@@ -348,17 +307,15 @@ function AmbientMirror({
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
       <video ref={videoRef} className="hidden" playsInline muted aria-hidden tabIndex={-1} />
       <div className="pointer-events-auto absolute bottom-5 right-5 z-20 flex flex-col items-end gap-2">
-        {note && <p className="max-w-[240px] text-right font-mono text-[11px] text-foreground/50">{note}</p>}
+        {note && <p role="status" className="max-w-[240px] text-right font-mono text-[11px] text-foreground/50">{note}</p>}
         <button
           onClick={handleCamera}
           aria-label={stage === "mirror" ? "Close camera mirror" : "Open camera mirror"}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-foreground/25 bg-background/70 text-foreground/70 backdrop-blur transition-all hover:border-primary hover:text-primary"
         >
-          <Camera size={18} />
+          <Camera size={20} aria-hidden />
+          <span>{stage === "mirror" ? "Close" : stage === "busy" ? "…" : "Mirror"}</span>
         </button>
-        <span className="font-mono text-[10px] uppercase tracking-widest text-foreground/35">
-          {stage === "mirror" ? "mirror live" : stage === "busy" ? "…" : "mirror"}
-        </span>
       </div>
     </div>
   );

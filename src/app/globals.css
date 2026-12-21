@@ -206,3 +206,11 @@
     box-shadow: 0 4px 20px oklch(0 0 0 / 0.3);
   }
 }
+
+@font-face {
+  font-family: "Local Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+:root { --font-geist-mono: "Local Mono", ui-monospace, monospace; }
