@@ -130,10 +130,10 @@ export function MusicStats({ stats, providers }: MusicStatsProps) {
       ? [{ label: "Avg BPM", value: stats.avgBpm, decimals: 0 }]
       : []),
     ...(stats.totalPlayCount !== undefined
-      ? [{ label: "Total Plays", value: stats.totalPlayCount }]
+      ? [{ label: "Estimated Plays", value: stats.totalPlayCount }]
       : []),
     ...(stats.totalTimeListenedMs !== undefined && stats.totalTimeListenedMs > 0
-      ? [{ label: "Time Listened", value: stats.totalTimeListenedMs / 60000, suffix: " mins", decimals: 0 }]
+      ? [{ label: "Estimated Listening Time", value: stats.totalTimeListenedMs / 60000, suffix: " mins", decimals: 0 }]
       : []),
   ];
 
@@ -147,7 +147,7 @@ export function MusicStats({ stats, providers }: MusicStatsProps) {
           </h2>
           {stats.lastUpdated && (
             <span className="text-[11px] font-mono text-muted-foreground/70 border-l border-border/80 pl-3">
-              Updated: {formatLastUpdated(stats.lastUpdated)}
+              Snapshot: {formatLastUpdated(stats.lastUpdated)}
             </span>
           )}
         </div>
