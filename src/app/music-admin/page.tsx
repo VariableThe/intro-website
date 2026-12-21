@@ -172,7 +172,7 @@ export default function MusicAdminPage() {
   return (
     <div
       className="min-h-screen font-mono"
-      style={{ backgroundColor: "var(--background)", color: "var(--foreground)" }}
+      style={{ color: "var(--foreground)" }}
     >
       <div className="max-w-2xl mx-auto px-6 py-16 space-y-10">
         {/* Page header */}

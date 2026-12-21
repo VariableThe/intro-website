@@ -1,58 +1,76 @@
-@font-face {
-  font-family: "Signal Display";
-  src: url("/fonts/anton-latin.woff2") format("woff2");
-  font-display: swap;
+/* One quiet, pixel-sharp backdrop, living above the page fill and below its controls. */
+body:has(> .vrbl-wave) { isolation: isolate; }
+body > .vrbl-wave {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: .42;
+  mask-image: linear-gradient(110deg, transparent 4%, #000 72%);
+  transition: opacity 360ms ease;
+}
+html:not(.dark) body > .vrbl-wave { opacity: .32; }
+body:has(.folio) > .vrbl-wave { opacity: .92; }
+html:not(.dark) body:has(.folio) > .vrbl-wave { opacity: .48; }
+body:has(.folio[data-mirror="true"]) > .vrbl-wave { opacity: .12; }
+
+/* Only page shells reveal the wave; cards, focus states and dialogs keep their fills. */
+body > :where(main, div, section).min-h-screen.bg-background,
+body > div.min-h-screen.bg-background > div.min-h-screen.bg-background {
+  background-color: transparent;
 }
 
-body:has(.folio),
-.folio {
+body:has(.folio) {
   --paper: #f2efe7;
   --ground: #080808;
-  --signal: #ff3b31;
-  --inset: clamp(30px, 5.5vw, 132px);
-  --edge: clamp(19px, 4.2svh, 72px);
+  --signal: #ff4b42;
+  --inset: clamp(24px, 6vw, 124px);
+  --edge: clamp(17px, 4.2svh, 62px);
+  background-color: var(--ground);
 }
-
-html:not(.dark) body:has(.folio),
-html:not(.dark) .folio {
+html:not(.dark) body:has(.folio) {
   --paper: #10100f;
-  --ground: #f2efe7;
-  --signal: #c61a11;
+  --ground: #f3efe6;
+  --signal: #b41910;
 }
-
 .folio {
-  isolation: isolate;
   position: relative;
-  overflow: hidden;
+  color: var(--paper);
+  font-family: var(--font-geist-mono);
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.32;
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+.folio-frame {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
   padding: var(--edge) var(--inset);
-  color: var(--paper);
-  background: var(--ground);
-  line-height: 1.2;
-  font-weight: 500;
-  font-size: clamp(16px, 1.22vw, 21px);
-  letter-spacing: -.055em;
 }
 .folio :is(a,button), body:has(.folio) button[title="Toggle theme"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  transition: color 180ms, transform 180ms;
+  transition: color 180ms ease, background-color 180ms ease;
 }
 .folio :is(a,button):hover, body:has(.folio) button[title="Toggle theme"]:hover {
   color: var(--signal);
 }
 body:has(.folio) :is(a,button):focus-visible {
-  outline: 3px solid currentColor;
+  outline: 2px solid currentColor;
   outline-offset: 5px;
 }
 body:has(.folio) > div:has(> button[title="Toggle theme"]) {
-  top: var(--edge);
-  right: var(--inset);
   position: absolute;
+  right: var(--inset);
+  top: var(--edge);
 }
 body:has(.folio) button[title="Toggle theme"] {
   color: var(--paper);
@@ -60,32 +78,18 @@ body:has(.folio) button[title="Toggle theme"] {
   width: 44px;
 }
 body:has(.folio) button[title="Toggle theme"] svg {
-  width: 22px;
-  height: 22px;
-  top: 11px;
-  left: 11px;
-}
-.folio .vrbl-wave {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-  z-index: -1;
-  mask-image: linear-gradient(to top, transparent, black 14%), linear-gradient(to right, transparent 4%, black 43%);
-  mask-composite: intersect;
-  transition: opacity 450ms;
-}
-.folio[data-mirror="true"] .vrbl-wave {
-  opacity: .1;
+  width: 21px;
+  height: 21px;
+  top: 11.5px;
+  left: 11.5px;
 }
 .folio-mirror > div {
-  right: calc(var(--inset) + 58px);
+  right: calc(var(--inset) + 52px);
   top: var(--edge);
   bottom: auto;
-  align-items: center;
-  gap: 0;
+  align-items: flex-end;
+  flex-direction: column-reverse;
+  gap: 2px;
 }
 .folio-mirror button {
   background: transparent;
@@ -93,120 +97,123 @@ body:has(.folio) button[title="Toggle theme"] svg {
   border: 0;
   padding-inline: 8px;
   width: auto;
-  gap: 10px;
+  gap: 9px;
   border-radius: 0;
   backdrop-filter: none;
 }
-.folio-mirror button svg { width: 22px; height: 22px; }
+.folio-mirror button svg { width: 20px; height: 20px; flex: none; }
 .folio-mirror > div p {
   position: absolute;
   right: 0;
-  top: 52px;
+  top: 46px;
   background: var(--ground);
   color: var(--paper);
-  font-size: 16px;
-  padding: 14px;
+  font-size: .875rem;
+  padding: 12px;
   text-align: left;
-  width: 65vw;
-  line-height: 1.4;
+  width: min(65vw, 26rem);
+  line-height: 1.45;
 }
 .folio-header, .folio-footer, .folio nav {
   display: flex;
   align-items: center;
 }
-.folio-header { gap: clamp(36px, 5vw, 106px); }
+.folio-header {
+  gap: clamp(30px, 5vw, 100px);
+  padding-right: 168px;
+}
 .folio-home { flex: 0 0 44px; width: 44px; }
 .folio-home img { display: block; width: 100%; height: auto; }
-.folio nav { gap: clamp(24px, 2.75vw, 68px); }
+.folio nav { gap: clamp(17px, 3.1vw, 62px); }
 .folio-sign {
   align-self: center;
   justify-self: start;
-  padding: 7svh 0;
-  margin-left: min(3vw, 72px);
+  padding: clamp(44px, 9svh, 96px) 0;
 }
 .folio-sign h1 {
-  font-family: "Signal Display", Impact, sans-serif;
-  font-weight: 400;
-  font-size: min(15.35vw, 26.4svh);
-  text-transform: uppercase;
-  line-height: .95;
-  letter-spacing: -.016em;
-  width: fit-content;
-  transform: skewX(-7deg);
-  transform-origin: bottom left;
-  margin-bottom: clamp(40px, 6svh, 86px);
-}
-.folio-sign h1 span:first-child {
-  display: block;
-  color: var(--ground);
-  background: var(--paper);
-  width: fit-content;
-  padding: .052em .105em .026em .068em;
-}
-.folio-sign h1 span:last-child {
-  display: block;
-  color: var(--signal);
-  font-size: .72em;
-  line-height: .94;
-  letter-spacing: -.022em;
-  margin-top: .11em;
-  margin-left: .026em;
+  font-family: var(--font-geist-mono);
+  font-size: clamp(2rem, 5.35vw, 4.8rem);
+  letter-spacing: -.09em;
+  line-height: 1.1;
+  font-weight: 520;
+  max-inline-size: 100%;
+  margin: 0 0 clamp(22px, 4.4svh, 46px);
 }
 .folio .folio-projects {
   justify-content: space-between;
-  gap: 1.4em;
-  border-bottom: 2px solid currentColor;
-  padding-bottom: 6px;
-  font-size: clamp(24px, 2.1vw, 39px);
-  letter-spacing: -.07em;
-  font-weight: 600;
+  gap: 2.15em;
+  border-bottom: 1px solid var(--signal);
+  padding: 0 0 3px;
+  font-size: clamp(16px, 1.4vw, 24px);
+  letter-spacing: -.045em;
 }
-.folio-projects svg { width: 1.4em; height: 1.4em; stroke-width: 1.65; }
-.folio-footer { justify-content: space-between; }
+.folio-projects svg {
+  width: 1.2em;
+  height: 1.2em;
+  stroke-width: 1.8;
+  color: var(--signal);
+  transition: transform 180ms ease;
+}
+.folio-projects:hover svg { transform: translateX(4px); }
+.folio-footer { justify-content: space-between; gap: 18px; }
 .folio-footer a { gap: 7px; }
-.folio-footer svg { width: 1em; height: 1em; transition: transform .2s; }
-.folio-footer nav:first-child a:hover svg { transform: translate(3px,-3px); }
-.folio-projects:hover svg { transform: translateX(6px); }
-.folio-footer nav:last-child { gap: clamp(2px, .7vw, 20px); }
+.folio-footer svg { width: 1em; height: 1em; transition: transform 180ms ease; }
+.folio-footer nav:first-child a:hover svg { transform: translate(3px, -3px); }
+.folio-footer nav:last-child { gap: clamp(2px, .9vw, 18px); }
 .folio-footer nav:last-child a { width: 44px; }
-.folio-footer nav:last-child svg { width: 22px; height: 22px; stroke-width: 1.75; }
+.folio-footer nav:last-child svg { width: 20px; height: 20px; stroke-width: 1.7; }
+.folio-signoff {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(225px, 41svh, 390px);
+  margin: 0 var(--inset);
+  padding: 50px 0 70px;
+  border-top: 1px solid color-mix(in srgb, var(--paper) 19%, transparent);
+}
+.folio-signoff-name {
+  position: relative;
+  max-width: 100%;
+  font-size: clamp(1.75rem, 4vw, 3.7rem);
+  letter-spacing: -.075em;
+  line-height: 1.1;
+  color: var(--paper);
+  text-align: center;
+}
+.folio-signoff-name:is(svg) { width: clamp(182px, 26vw, 370px); height: auto; }
+
 @media (max-width: 760px) {
-  body:has(.folio), .folio {
-    --inset: max(18px,5vw);
-    --edge: max(14px,2.1svh);
-  }
-  .folio-header { gap: 5vw; }
+  body:has(.folio) { --inset: max(18px, 5vw); --edge: max(14px, 2.5svh); }
+  .folio-header { gap: max(10px, 3.5vw); padding-right: 93px; }
   .folio-home img { width: 36px; }
-  .folio nav { gap: 5vw; }
-  .folio-mirror > div { right: calc(var(--inset) + 43px); }
+  .folio nav { gap: clamp(12px, 3.5vw, 26px); }
+  .folio-mirror > div { right: calc(var(--inset) + 44px); }
   .folio-mirror button span { display: none; }
   .folio-mirror button { width: 44px; }
-  .folio .vrbl-wave {
-    mask-image: none;
-    top: 27%;
-    left: -70%;
-    width: 177%;
-    height: 58%;
+  body > .vrbl-wave {
+    inset: 10% auto auto -60%;
+    width: 163%;
+    height: 89%;
+    mask-image: linear-gradient(to bottom, transparent 7%, #000 34%, #000 87%, transparent);
   }
-  .folio-sign { margin-left: 1.5vw; align-self: start; padding-top: clamp(56px, 10svh, 110px); padding-bottom: 18svh; }
-  .folio-sign h1 { font-size: min(24.8vw, 18svh); margin-bottom: 34px; }
-  .folio[data-mirror="true"] .folio-sign { padding-top: 3svh; }
+  body:has(.folio) > .vrbl-wave { opacity: .83; }
+  body:has(.folio[data-mirror="true"]) > .vrbl-wave { opacity: .12; }
+  .folio-sign h1 { font-size: clamp(2rem, 7vw, 3.55rem); }
+  .folio-sign { align-self: start; padding: clamp(76px, 17svh, 152px) 0 19svh; }
+  .folio[data-mirror="true"] .folio-sign { padding-top: 4svh; }
   .folio[data-mirror="true"] .folio-mirror canvas { height: 84%; }
-  .folio-footer { flex-direction: column; align-items: stretch; gap: 1svh; }
+  .folio-footer { flex-direction: column; align-items: stretch; gap: 3px; }
   .folio-footer nav { justify-content: space-between; gap: 0; }
-  .folio-footer nav:last-child { justify-content: flex-start; gap: 10px; margin-left: -10px; }
-  .folio .folio-projects { gap: 1em; }
-  .folio-header nav { padding-right: 88px; }
+  .folio-footer nav:last-child { justify-content: flex-start; gap: 4px; margin-left: -11px; }
 }
-@media (max-width: 385px) {
-  .folio-header { gap: 3.5vw; }
-  .folio-header nav a { font-size: 15px; }
-  .folio-header nav { gap: 4vw; }
-  .folio-footer a { gap: 3px; }
+@media (max-width: 480px) {
+  .folio-header { align-items: flex-start; flex-direction: column; gap: 3px; padding-right: 0; }
+  .folio-header nav { gap: clamp(17px, 5vw, 28px); }
+  .folio-sign { padding-top: clamp(62px, 11svh, 104px); }
 }
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  body:has(.folio) > div.pointer-events-none.fixed { display:none; }
+  body:has(.folio) > div.pointer-events-none.fixed { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .folio * { transition: none !important; }
+  body > .vrbl-wave, .folio :is(a,button,svg) { transition: none; }
 }

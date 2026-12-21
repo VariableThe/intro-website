@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./signal.css";
 
+import { DitherWave } from "@/components/DitherWave";
 import { CustomCursor } from "@/components/CustomCursor";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ModeToggle } from "@/components/ModeToggle";
@@ -24,6 +26,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <DitherWave />
           <CustomCursor />
           <ModeToggle />
           {children}
